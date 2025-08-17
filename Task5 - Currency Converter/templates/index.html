@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Currency Changer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: #fff;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+        }
+
+        #showresult {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        #showresult>div {
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        @keyframes zoomInOut {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Currency Changer</h1>
+        <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" placeholder="Enter amount" min="0" />
+        </div>
+        <div class="form-group">
+            <label for="fromCurrency">From Currency</label>
+            <select id="fromCurrency"></select>
+        </div>
+        <div class="form-group">
+            <label for="toCurrency">To Currency</label>
+            <select id="toCurrency"></select>
+        </div>
+        <button type="button">Convert</button>
+        <div id="showresult">
+            <Center>
+                <div style="margin: 10px; color: #218838; text-decoration: underline;">
+                    Converted Value
+                </div>
+            </Center>
+            <hr>
+            <center>
+                <div id="result" style="margin: 10px; animation: zoomInOut 2s infinite;">
+                    result soon..
+                </div>
+            </center>
+        </div>
+    </div>
+
+    <script>
+        // Array of currencies with code and country name.
+        const currencies = [
+            { code: 'AFN', country: 'Afghanistan' },
+            { code: 'ALL', country: 'Albania' },
+            { code: 'DZD', country: 'Algeria' },
+            { code: 'AOA', country: 'Angola' },
+            { code: 'ARS', country: 'Argentina' },
+            { code: 'AMD', country: 'Armenia' },
+            { code: 'AWG', country: 'Aruba' },
+            { code: 'AUD', country: 'Australia' },
+            { code: 'AZN', country: 'Azerbaijan' },
+            { code: 'BSD', country: 'Bahamas' },
+            { code: 'BHD', country: 'Bahrain' },
+            { code: 'BDT', country: 'Bangladesh' },
+            { code: 'BBD', country: 'Barbados' },
+            { code: 'BYN', country: 'Belarus' },
+            { code: 'BZD', country: 'Belize' },
+            { code: 'BMD', country: 'Bermuda' },
+            { code: 'BTN', country: 'Bhutan' },
+            { code: 'BOB', country: 'Bolivia' },
+            { code: 'BAM', country: 'Bosnia and Herzegovina' },
+            { code: 'BWP', country: 'Botswana' },
+            { code: 'BRL', country: 'Brazil' },
+            { code: 'BND', country: 'Brunei' },
+            { code: 'BGN', country: 'Bulgaria' },
+            { code: 'BIF', country: 'Burundi' },
+            { code: 'CVE', country: 'Cabo Verde' },
+            { code: 'KHR', country: 'Cambodia' },
+            { code: 'XAF', country: 'Central African CFA franc' },
+            { code: 'CAD', country: 'Canada' },
+            { code: 'KYD', country: 'Cayman Islands' },
+            { code: 'XOF', country: 'CFA franc' },
+            { code: 'XPF', country: 'CFP franc' },
+            { code: 'CLP', country: 'Chile' },
+            { code: 'CNY', country: 'China' },
+            { code: 'COP', country: 'Colombia' },
+            { code: 'KMF', country: 'Comoros' },
+            { code: 'CDF', country: 'Congo (Kinshasa)' },
+            { code: 'CRC', country: 'Costa Rica' },
+            { code: 'HRK', country: 'Croatia' },
+            { code: 'CUP', country: 'Cuba' },
+            { code: 'CZK', country: 'Czechia' },
+            { code: 'DKK', country: 'Denmark' },
+            { code: 'DOP', country: 'Dominican Republic' },
+            { code: 'EGP', country: 'Egypt' },
+            { code: 'XCD', country: 'East Caribbean Dollar' },
+            { code: 'ERN', country: 'Eritrea' },
+            { code: 'ETB', country: 'Ethiopia' },
+            { code: 'EUR', country: 'Euro (Multiple Countries)' },
+            { code: 'FJD', country: 'Fiji' },
+            { code: 'GMD', country: 'Gambia' },
+            { code: 'GEL', country: 'Georgia' },
+            { code: 'GHS', country: 'Ghana' },
+            { code: 'GIP', country: 'Gibraltar' },
+            { code: 'GBP', country: 'United Kingdom' },
+            { code: 'GNF', country: 'Guinea' },
+            { code: 'GTQ', country: 'Guatemala' },
+            { code: 'GYD', country: 'Guyana' },
+            { code: 'HKD', country: 'Hong Kong' },
+            { code: 'HNL', country: 'Honduras' },
+            { code: 'HUF', country: 'Hungary' },
+            { code: 'ISK', country: 'Iceland' },
+            { code: 'INR', country: 'India' },
+            { code: 'IDR', country: 'Indonesia' },
+            { code: 'IRR', country: 'Iran' },
+            { code: 'IQD', country: 'Iraq' },
+            { code: 'ILS', country: 'Israel' },
+            { code: 'JPY', country: 'Japan' },
+            { code: 'JOD', country: 'Jordan' },
+            { code: 'KZT', country: 'Kazakhstan' },
+            { code: 'KES', country: 'Kenya' },
+            { code: 'KRW', country: 'South Korea' },
+            { code: 'KWD', country: 'Kuwait' },
+            { code: 'KGS', country: 'Kyrgyzstan' },
+            { code: 'LAK', country: 'Laos' },
+            { code: 'LBP', country: 'Lebanon' },
+            { code: 'LSL', country: 'Lesotho' },
+            { code: 'LRD', country: 'Liberia' },
+            { code: 'LYD', country: 'Libya' },
+            { code: 'MOP', country: 'Macau' },
+            { code: 'MKD', country: 'North Macedonia' },
+            { code: 'MGA', country: 'Madagascar' },
+            { code: 'MWK', country: 'Malawi' },
+            { code: 'MYR', country: 'Malaysia' },
+            { code: 'MVR', country: 'Maldives' },
+            { code: 'MRU', country: 'Mauritania' },
+            { code: 'MUR', country: 'Mauritius' },
+            { code: 'MXN', country: 'Mexico' },
+            { code: 'MDL', country: 'Moldova' },
+            { code: 'MNT', country: 'Mongolia' },
+            { code: 'MAD', country: 'Morocco' },
+            { code: 'MZN', country: 'Mozambique' },
+            { code: 'MMK', country: 'Myanmar' },
+            { code: 'NAD', country: 'Namibia' },
+            { code: 'NPR', country: 'Nepal' },
+            { code: 'NZD', country: 'New Zealand' },
+            { code: 'NIO', country: 'Nicaragua' },
+            { code: 'NGN', country: 'Nigeria' },
+            { code: 'OMR', country: 'Oman' },
+            { code: 'PKR', country: 'Pakistan' },
+            { code: 'PAB', country: 'Panama' },
+            { code: 'PYG', country: 'Paraguay' },
+            { code: 'PEN', country: 'Peru' },
+            { code: 'PHP', country: 'Philippines' },
+            { code: 'PLN', country: 'Poland' },
+            { code: 'QAR', country: 'Qatar' },
+            { code: 'RON', country: 'Romania' },
+            { code: 'RUB', country: 'Russia' },
+            { code: 'RWF', country: 'Rwanda' },
+            { code: 'SVC', country: 'El Salvador' },
+            { code: 'WST', country: 'Samoa' },
+            { code: 'SAR', country: 'Saudi Arabia' },
+            { code: 'RSD', country: 'Serbia' },
+            { code: 'SCR', country: 'Seychelles' },
+            { code: 'SLL', country: 'Sierra Leone' },
+            { code: 'SGD', country: 'Singapore' },
+            { code: 'SBD', country: 'Solomon Islands' },
+            { code: 'SOS', country: 'Somalia' },
+            { code: 'ZAR', country: 'South Africa' },
+            { code: 'LKR', country: 'Sri Lanka' },
+            { code: 'SDG', country: 'Sudan' },
+            { code: 'SRD', country: 'Suriname' },
+            { code: 'SEK', country: 'Sweden' },
+            { code: 'CHF', country: 'Switzerland' },
+            { code: 'SYP', country: 'Syria' },
+            { code: 'TWD', country: 'Taiwan' },
+            { code: 'TJS', country: 'Tajikistan' },
+            { code: 'TZS', country: 'Tanzania' },
+            { code: 'THB', country: 'Thailand' },
+            { code: 'TOP', country: 'Tonga' },
+            { code: 'TTD', country: 'Trinidad and Tobago' },
+            { code: 'TND', country: 'Tunisia' },
+            { code: 'TRY', country: 'Turkey' },
+            { code: 'TMT', country: 'Turkmenistan' },
+            { code: 'UGX', country: 'Uganda' },
+            { code: 'UAH', country: 'Ukraine' },
+            { code: 'AED', country: 'United Arab Emirates' },
+            { code: 'UYU', country: 'Uruguay' },
+            { code: 'UZS', country: 'Uzbekistan' },
+            { code: 'VUV', country: 'Vanuatu' },
+            { code: 'VND', country: 'Vietnam' },
+            { code: 'YER', country: 'Yemen' },
+            { code: 'ZMW', country: 'Zambia' },
+            { code: 'ZWL', country: 'Zimbabwe' }
+        ];
+
+        function populateSelect(selectId) {
+            const select = document.getElementById(selectId);
+            currencies.forEach(currency => {
+                const option = document.createElement('option');
+                option.value = currency.code;
+                option.textContent = `${currency.code} - ${currency.country}`;
+                select.appendChild(option);
+            });
+
+            if (select.id === 'toCurrency') {
+                document.querySelector('button').addEventListener('click', () => {
+                    const amount = document.getElementById('amount').value;
+                    const fromCurrency = document.getElementById('fromCurrency').value;
+                    const toCurrency = document.getElementById('toCurrency').value;
+
+                    fetch('/convert', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ amount, fromCurrency, toCurrency })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById('result').textContent =
+                                `Converted Amount: ${data.convertedAmount}`;
+                        })
+                        .catch(error => console.error('Error:', error));
+                });
+            }
+        };
+
+        populateSelect('fromCurrency');
+        populateSelect('toCurrency');
+    </script>
+</body>
+
+</html>
